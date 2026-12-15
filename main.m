@@ -20,14 +20,16 @@ static void selectLayout(NSString *inputSource) {
     }
 }
 
-// F-keys also set the fn flag; the chord is Command plus F11 or F12.
+// F-keys also set the fn flag. Hyper is Command+Option+Control+Shift.
+static const CGEventFlags kHyper =
+    kCGEventFlagMaskCommand | kCGEventFlagMaskAlternate | kCGEventFlagMaskControl | kCGEventFlagMaskShift;
+
 static NSString *layoutForChord(CGKeyCode key, CGEventFlags flags, int64_t repeat) {
-    CGEventFlags mods = flags & (kCGEventFlagMaskCommand | kCGEventFlagMaskShift | kCGEventFlagMaskAlternate | kCGEventFlagMaskControl);
-    if (mods != kCGEventFlagMaskCommand || repeat != 0)
+    if ((flags & kHyper) != kHyper || repeat != 0)
         return nil;
-    if (key == kVK_F12)
+    if (key == kVK_F18)
         return @"ae.keyboardlayout.clavier.englishcdh";
-    if (key == kVK_F11)
+    if (key == kVK_F19)
         return @"ae.keyboardlayout.clavier.russianlemos";
     return nil;
 }
@@ -50,11 +52,11 @@ static CGEventRef onKey(CGEventTapProxy proxy, CGEventType type, CGEventRef even
 }
 
 int main(void) {
-    assert([layoutForChord(kVK_F12, kCGEventFlagMaskCommand, 0) isEqualToString:@"ae.keyboardlayout.clavier.englishcdh"]);
-    assert([layoutForChord(kVK_F11, kCGEventFlagMaskCommand, 0) isEqualToString:@"ae.keyboardlayout.clavier.russianlemos"]);
-    assert(layoutForChord(kVK_F12, kCGEventFlagMaskCommand | kCGEventFlagMaskShift, 0) == nil);
-    assert(layoutForChord(kVK_F11, 0, 0) == nil);
-    assert(layoutForChord(kVK_F11, kCGEventFlagMaskCommand, 1) == nil);
+    assert([layoutForChord(kVK_F18, kHyper, 0) isEqualToString:@"ae.keyboardlayout.clavier.englishcdh"]);
+    assert([layoutForChord(kVK_F19, kHyper, 0) isEqualToString:@"ae.keyboardlayout.clavier.russianlemos"]);
+    assert([layoutForChord(kVK_F18, kHyper | kCGEventFlagMaskSecondaryFn, 0) isEqualToString:@"ae.keyboardlayout.clavier.englishcdh"]);
+    assert(layoutForChord(kVK_F18, kHyper & ~kCGEventFlagMaskShift, 0) == nil);
+    assert(layoutForChord(kVK_F19, kHyper, 1) == nil);
 
     if (!CGPreflightListenEventAccess())
         CGRequestListenEventAccess();
