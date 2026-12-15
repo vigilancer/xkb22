@@ -1,11 +1,13 @@
 #!/bin/sh
 cd "$(dirname "$0")" || exit 1
+killall Xkb22 2>/dev/null
+# shortcut: also stops the previous binary name, drop that killall after one restart
 killall xkb-layout-switcher 2>/dev/null
 # shortcut: 5s cap, raise it if a quitting process needs longer than that
 i=0
-while pgrep -x xkb-layout-switcher >/dev/null; do
+while pgrep -x Xkb22 >/dev/null || pgrep -x xkb-layout-switcher >/dev/null; do
     i=$((i + 1))
-    [ "$i" -le 50 ] || { echo "xkb-layout-switcher did not exit" >&2; exit 1; }
+    [ "$i" -le 50 ] || { echo "Xkb22 did not exit" >&2; exit 1; }
     sleep 0.1
 done
-exec open xkb-layout-switcher.app
+exec open Xkb22.app
