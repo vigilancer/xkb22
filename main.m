@@ -7,9 +7,8 @@
 
 static CFMachPortRef tapPort;
 
-static void selectEnglishCDH(void) {
+static void selectLayout(NSString *inputSource) {
     @autoreleasepool {
-        NSString *inputSource = @"ae.keyboardlayout.clavier.englishcdh";
         NSDictionary *filter = [NSDictionary dictionaryWithObject:inputSource forKey:(NSString *)kTISPropertyInputSourceID];
         CFArrayRef keyboards = TISCreateInputSourceList((__bridge CFDictionaryRef)filter, false);
         if (keyboards && CFArrayGetCount(keyboards) > 0) {
@@ -21,10 +20,16 @@ static void selectEnglishCDH(void) {
     }
 }
 
-// F-keys also set the fn flag; the chord is Command+F12.
-static int isCmdF12(CGKeyCode key, CGEventFlags flags, int64_t repeat) {
+// F-keys also set the fn flag; the chord is Command plus F11 or F12.
+static NSString *layoutForChord(CGKeyCode key, CGEventFlags flags, int64_t repeat) {
     CGEventFlags mods = flags & (kCGEventFlagMaskCommand | kCGEventFlagMaskShift | kCGEventFlagMaskAlternate | kCGEventFlagMaskControl);
-    return key == kVK_F12 && mods == kCGEventFlagMaskCommand && repeat == 0;
+    if (mods != kCGEventFlagMaskCommand || repeat != 0)
+        return nil;
+    if (key == kVK_F12)
+        return @"ae.keyboardlayout.clavier.englishcdh";
+    if (key == kVK_F11)
+        return @"ae.keyboardlayout.clavier.russianlemos";
+    return nil;
 }
 
 static CGEventRef onKey(CGEventTapProxy proxy, CGEventType type, CGEventRef event, void *userInfo) {
@@ -37,17 +42,19 @@ static CGEventRef onKey(CGEventTapProxy proxy, CGEventType type, CGEventRef even
     }
     if (type == kCGEventKeyDown) {
         CGKeyCode key = (CGKeyCode)CGEventGetIntegerValueField(event, kCGKeyboardEventKeycode);
-        if (isCmdF12(key, CGEventGetFlags(event), CGEventGetIntegerValueField(event, kCGKeyboardEventAutorepeat)))
-            selectEnglishCDH();
+        NSString *layout = layoutForChord(key, CGEventGetFlags(event), CGEventGetIntegerValueField(event, kCGKeyboardEventAutorepeat));
+        if (layout)
+            selectLayout(layout);
     }
     return event;
 }
 
 int main(void) {
-    assert(isCmdF12(kVK_F12, kCGEventFlagMaskCommand, 0));
-    assert(!isCmdF12(kVK_F12, kCGEventFlagMaskCommand | kCGEventFlagMaskShift, 0));
-    assert(!isCmdF12(kVK_F12, 0, 0));
-    assert(!isCmdF12(kVK_F12, kCGEventFlagMaskCommand, 1));
+    assert([layoutForChord(kVK_F12, kCGEventFlagMaskCommand, 0) isEqualToString:@"ae.keyboardlayout.clavier.englishcdh"]);
+    assert([layoutForChord(kVK_F11, kCGEventFlagMaskCommand, 0) isEqualToString:@"ae.keyboardlayout.clavier.russianlemos"]);
+    assert(layoutForChord(kVK_F12, kCGEventFlagMaskCommand | kCGEventFlagMaskShift, 0) == nil);
+    assert(layoutForChord(kVK_F11, 0, 0) == nil);
+    assert(layoutForChord(kVK_F11, kCGEventFlagMaskCommand, 1) == nil);
 
     if (!CGPreflightListenEventAccess())
         CGRequestListenEventAccess();
