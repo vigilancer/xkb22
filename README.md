@@ -1,7 +1,7 @@
-# Выключить бабл с подсказкой языка
+# Turn off the language indicator bubble
 
 ```
 defaults write kCFPreferencesAnyApplication TSMLanguageIndicatorEnabled 0
 ```
 
-После этого перезапустить приложения. Перезагрузка не нужна.
+After that, restart the applications. A reboot is not needed.
