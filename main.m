@@ -6,12 +6,6 @@
 
 static CFMachPortRef tapPort;
 
-static NSString *fallbackID(NSString *inputSource) {
-    if ([inputSource isEqualToString:@"ae.keyboardlayout.clavier.keylayout.EnglishCDH"])
-        return @"ae.keyboardlayout.clavier.englishcdh";
-    return nil;
-}
-
 static void selectSource(NSString *inputSource) {
     NSDictionary *filter = [NSDictionary dictionaryWithObject:inputSource forKey:(NSString *)kTISPropertyInputSourceID];
     CFArrayRef keyboards = TISCreateInputSourceList((__bridge CFDictionaryRef)filter, false);
@@ -21,13 +15,9 @@ static void selectSource(NSString *inputSource) {
         CFRelease(keyboards);
 }
 
-// shortcut: only English flips to the plist id, add Russian's plist id if .keylayout.RussianLemos disappears
 static void selectLayout(NSString *inputSource) {
     @autoreleasepool {
         selectSource(inputSource);
-        NSString *fallback = fallbackID(inputSource);
-        if (fallback)
-            selectSource(fallback);
     }
 }
 
