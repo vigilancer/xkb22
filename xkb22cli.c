@@ -72,11 +72,28 @@ static int selectLayout(const char *layoutID) {
     return 0;
 }
 
+static void usage(FILE *out) {
+    fprintf(out,
+        "usage: xkb22cli\n"
+        "       xkb22cli installed\n"
+        "       xkb22cli all\n"
+        "       xkb22cli <layout-id>\n"
+        "\n"
+        "  xkb22cli            print the current keyboard layout id\n"
+        "  installed           enabled keyboard layouts; * marks the current one\n"
+        "  all                 every installed input source; + marks ids from installed\n"
+        "  <layout-id>         switch to that layout, enabling it when it is off\n");
+}
+
 int main(int argc, char **argv) {
     int all = argc == 2 && strcmp(argv[1], "all") == 0;
     int list = argc == 2 && (all || strcmp(argv[1], "installed") == 0);
+    if (argc == 2 && (strcmp(argv[1], "-h") == 0 || strcmp(argv[1], "--help") == 0)) {
+        usage(stdout);
+        return 0;
+    }
     if (argc > 2) {
-        fprintf(stderr, "usage: xkb22cli [installed|all|layoutid]\n");
+        usage(stderr);
         return 1;
     }
     if (argc == 2 && !list)
