@@ -10,7 +10,78 @@ static int cstr(CFTypeRef value, char *buf, size_t n) {
     return CFStringGetCString((CFStringRef)value, buf, (CFIndex)n, kCFStringEncodingUTF8);
 }
 
-int main(void) {
+static int flag(CFTypeRef value) {
+    return value && CFGetTypeID(value) == CFBooleanGetTypeID() && CFBooleanGetValue((CFBooleanRef)value);
+}
+
+static int isKeyboardLayout(TISInputSourceRef source) {
+    CFTypeRef type = TISGetInputSourceProperty(source, kTISPropertyInputSourceType);
+    return type && CFEqual(type, kTISTypeKeyboardLayout);
+}
+
+static CFSetRef installedLayoutIDs(void) {
+    CFMutableSetRef ids = CFSetCreateMutable(NULL, 0, &kCFCopyStringSetCallBacks);
+    CFArrayRef sources = TISCreateInputSourceList(NULL, false);
+    if (!sources)
+        return ids;
+    CFIndex count = CFArrayGetCount(sources);
+    for (CFIndex i = 0; i < count; i++) {
+        TISInputSourceRef source = (TISInputSourceRef)CFArrayGetValueAtIndex(sources, i);
+        CFStringRef id = (CFStringRef)TISGetInputSourceProperty(source, kTISPropertyInputSourceID);
+        if (isKeyboardLayout(source) && id)
+            CFSetAddValue(ids, id);
+    }
+    CFRelease(sources);
+    return ids;
+}
+
+static int selectLayout(const char *layoutID) {
+    CFStringRef id = CFStringCreateWithCString(NULL, layoutID, kCFStringEncodingUTF8);
+    if (!id)
+        return 1;
+    const void *keys[] = { kTISPropertyInputSourceID };
+    const void *values[] = { id };
+    CFDictionaryRef filter = CFDictionaryCreate(NULL, keys, values, 1,
+        &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
+    CFRelease(id);
+    if (!filter)
+        return 1;
+
+    CFArrayRef sources = TISCreateInputSourceList(filter, true);
+    CFRelease(filter);
+    if (!sources || CFArrayGetCount(sources) < 1) {
+        if (sources)
+            CFRelease(sources);
+        fprintf(stderr, "input source not found\n");
+        return 1;
+    }
+
+    TISInputSourceRef source = (TISInputSourceRef)CFArrayGetValueAtIndex(sources, 0);
+    if (!flag(TISGetInputSourceProperty(source, kTISPropertyInputSourceIsEnabled)) &&
+        TISEnableInputSource(source) != noErr) {
+        CFRelease(sources);
+        fprintf(stderr, "cannot enable input source\n");
+        return 1;
+    }
+    OSStatus err = TISSelectInputSource(source);
+    CFRelease(sources);
+    if (err != noErr) {
+        fprintf(stderr, "cannot select input source\n");
+        return 1;
+    }
+    return 0;
+}
+
+int main(int argc, char **argv) {
+    int all = argc == 2 && strcmp(argv[1], "all") == 0;
+    int list = argc == 2 && (all || strcmp(argv[1], "installed") == 0);
+    if (argc > 2) {
+        fprintf(stderr, "usage: xkb22 [installed|all|layoutid]\n");
+        return 1;
+    }
+    if (argc == 2 && !list)
+        return selectLayout(argv[1]);
+
     char currentID[1024];
 
     currentID[0] = '\0';
@@ -24,29 +95,45 @@ int main(void) {
         CFRelease(current);
     }
 
-    CFArrayRef sources = TISCreateInputSourceList(NULL, false);
+    CFArrayRef sources = TISCreateInputSourceList(NULL, all);
     if (!sources)
         return 1;
+    CFSetRef installedIDs = all ? installedLayoutIDs() : NULL;
 
+    int printed = 0;
     CFIndex count = CFArrayGetCount(sources);
     for (CFIndex i = 0; i < count; i++) {
         TISInputSourceRef source = (TISInputSourceRef)CFArrayGetValueAtIndex(sources, i);
-        CFTypeRef type = TISGetInputSourceProperty(source, kTISPropertyInputSourceType);
-        if (!type || !CFEqual(type, kTISTypeKeyboardLayout))
+        if (!all && !isKeyboardLayout(source))
             continue;
 
-        char id[1024], name[1024];
-        if (!cstr(TISGetInputSourceProperty(source, kTISPropertyInputSourceID), id, sizeof id) ||
-            !cstr(TISGetInputSourceProperty(source, kTISPropertyLocalizedName), name, sizeof name)) {
+        char id[1024];
+        CFStringRef rawID = (CFStringRef)TISGetInputSourceProperty(source, kTISPropertyInputSourceID);
+        if (!cstr(rawID, id, sizeof id)) {
             CFRelease(sources);
+            if (installedIDs)
+                CFRelease(installedIDs);
             fprintf(stderr, "input source id does not fit\n");
             return 1;
         }
         if (id[0] == '\0')
             continue;
-        printf("%c %s  %s\n", strcmp(id, currentID) == 0 ? '*' : ' ', id, name);
+        if (all) {
+            int on = rawID && installedIDs && CFSetContainsValue(installedIDs, rawID);
+            printf("%c%c %s\n", strcmp(id, currentID) == 0 ? '*' : ' ', on ? '+' : ' ', id);
+            printed = 1;
+        } else if (list)
+            printf("%c %s\n", strcmp(id, currentID) == 0 ? '*' : ' ', id);
+        else if (strcmp(id, currentID) == 0) {
+            printf("%s\n", id);
+            printed = 1;
+        }
     }
 
     CFRelease(sources);
-    return 0;
+    if (installedIDs)
+        CFRelease(installedIDs);
+    if (all)
+        return printed ? 0 : 1;
+    return list || printed ? 0 : 1;
 }
