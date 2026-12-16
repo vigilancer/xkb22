@@ -76,7 +76,7 @@ int main(int argc, char **argv) {
     int all = argc == 2 && strcmp(argv[1], "all") == 0;
     int list = argc == 2 && (all || strcmp(argv[1], "installed") == 0);
     if (argc > 2) {
-        fprintf(stderr, "usage: xkb22 [installed|all|layoutid]\n");
+        fprintf(stderr, "usage: xkb22cli [installed|all|layoutid]\n");
         return 1;
     }
     if (argc == 2 && !list)
