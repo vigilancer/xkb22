@@ -38,9 +38,9 @@ static const CGEventFlags kHyper =
 static NSString *layoutForChord(CGKeyCode key, CGEventFlags flags, int64_t repeat) {
     if ((flags & kHyper) != kHyper || repeat != 0)
         return nil;
-    if (key == kVK_F18)
-        return @"ae.keyboardlayout.clavier.keylayout.EnglishCDH";
     if (key == kVK_F19)
+        return @"ae.keyboardlayout.clavier.keylayout.EnglishCDH";
+    if (key == kVK_F18)
         return @"ae.keyboardlayout.clavier.keylayout.RussianLemos";
     return nil;
 }
