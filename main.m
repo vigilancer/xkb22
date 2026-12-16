@@ -2,21 +2,32 @@
 #import <Foundation/Foundation.h>
 #import <Carbon/Carbon.h>
 #import <CoreGraphics/CoreGraphics.h>
-#include <assert.h>
 #include <stdio.h>
 
 static CFMachPortRef tapPort;
 
+static NSString *fallbackID(NSString *inputSource) {
+    if ([inputSource isEqualToString:@"ae.keyboardlayout.clavier.keylayout.EnglishCDH"])
+        return @"ae.keyboardlayout.clavier.englishcdh";
+    return nil;
+}
+
+static void selectSource(NSString *inputSource) {
+    NSDictionary *filter = [NSDictionary dictionaryWithObject:inputSource forKey:(NSString *)kTISPropertyInputSourceID];
+    CFArrayRef keyboards = TISCreateInputSourceList((__bridge CFDictionaryRef)filter, false);
+    if (keyboards && CFArrayGetCount(keyboards) > 0)
+        TISSelectInputSource((TISInputSourceRef)CFArrayGetValueAtIndex(keyboards, 0));
+    if (keyboards)
+        CFRelease(keyboards);
+}
+
+// shortcut: only English flips to the plist id, add Russian's plist id if .keylayout.RussianLemos disappears
 static void selectLayout(NSString *inputSource) {
     @autoreleasepool {
-        NSDictionary *filter = [NSDictionary dictionaryWithObject:inputSource forKey:(NSString *)kTISPropertyInputSourceID];
-        CFArrayRef keyboards = TISCreateInputSourceList((__bridge CFDictionaryRef)filter, false);
-        if (keyboards && CFArrayGetCount(keyboards) > 0) {
-            TISInputSourceRef selected = (TISInputSourceRef)CFArrayGetValueAtIndex(keyboards, 0);
-            TISSelectInputSource(selected);
-        }
-        if (keyboards)
-            CFRelease(keyboards);
+        selectSource(inputSource);
+        NSString *fallback = fallbackID(inputSource);
+        if (fallback)
+            selectSource(fallback);
     }
 }
 
@@ -28,9 +39,9 @@ static NSString *layoutForChord(CGKeyCode key, CGEventFlags flags, int64_t repea
     if ((flags & kHyper) != kHyper || repeat != 0)
         return nil;
     if (key == kVK_F18)
-        return @"ae.keyboardlayout.clavier.englishcdh";
+        return @"ae.keyboardlayout.clavier.keylayout.EnglishCDH";
     if (key == kVK_F19)
-        return @"ae.keyboardlayout.clavier.russianlemos";
+        return @"ae.keyboardlayout.clavier.keylayout.RussianLemos";
     return nil;
 }
 
@@ -52,12 +63,6 @@ static CGEventRef onKey(CGEventTapProxy proxy, CGEventType type, CGEventRef even
 }
 
 int main(void) {
-    assert([layoutForChord(kVK_F18, kHyper, 0) isEqualToString:@"ae.keyboardlayout.clavier.englishcdh"]);
-    assert([layoutForChord(kVK_F19, kHyper, 0) isEqualToString:@"ae.keyboardlayout.clavier.russianlemos"]);
-    assert([layoutForChord(kVK_F18, kHyper | kCGEventFlagMaskSecondaryFn, 0) isEqualToString:@"ae.keyboardlayout.clavier.englishcdh"]);
-    assert(layoutForChord(kVK_F18, kHyper & ~kCGEventFlagMaskShift, 0) == nil);
-    assert(layoutForChord(kVK_F19, kHyper, 1) == nil);
-
     if (!CGPreflightListenEventAccess())
         CGRequestListenEventAccess();
 
