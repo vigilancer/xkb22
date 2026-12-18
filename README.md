@@ -50,7 +50,7 @@ Before `make install` again, quit the running app:
 killall Xkb22
 ```
 
-Good news: you will not be doing this often once you settle on specific layouts and hotkeys that work for you.
+Sounds tedious but you will not be doing this often once you settle on specific layouts and hotkeys that work for you.
 
 ## How to change layouts or hotkeys
 
