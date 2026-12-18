@@ -9,6 +9,7 @@ It is simple. It is small. It is easy to audit. You build it yourself.
 ## Rationale
 
 Because it makes switching keylayouts with hotkeys *blazingly fast*.
+
 I have a custom keyboard with lots of shortcuts that are powered by Hammerspoon.
 While this works for one-shot shortcuts, switching keylayouts by spawning a shell command on a key press has a small but noticeable delay.
 I change languages often while typing fast, and the delay feels... well, unbearable.
