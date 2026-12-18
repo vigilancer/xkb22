@@ -2,7 +2,7 @@
 
 ## What is it
 
-Think of it as (`Karabiner`/`Hammerspoon` for key mapping) and (`im-select`/`issw` for changing keylayouts), but in one native macos app.
+Think of it as {`Karabiner`/`Hammerspoon` for key mapping} and {`im-select`/`issw` for changing keylayouts}, but in one native macos app.
 
 It is simple. It is small. It is easy to audit. You build it yourself.
 
