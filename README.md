@@ -1,12 +1,12 @@
-Switch to any keylayout with any hotkey.
+# Switch to any keylayout with any hotkey.
 
-# What is it
+## What is it
 
 Think of it as Karabiner/Hammerspoon for key mapping and im-select/issw for changing keylayouts, but in one package.
 
 It is simple. It is small. It is easy to audit. You build it yourself.
 
-# Rationale
+## Rationale
 
 I have a custom keyboard with lots of shortcuts that are powered by Hammerspoon.
 While this works for one-shot shortcuts, switching keylayouts by spawning a shell command on a key press has a small but noticeable delay.
@@ -14,7 +14,7 @@ I change languages often while typing fast, and the delay feels... well, unbeara
 
 Hence this 'lil fella.
 
-# Quick start
+## Quick start
 
 ```sh
 git clone https://github.com/vigilancer/xkb22.git
@@ -29,14 +29,14 @@ On macOS:
 2. Enable `Xkb22`
 3. Reopen `~/Applications/Xkb22.app`
 
-# Gotcha
+## Gotcha
 
 Well, gotcha.
 
 My hotkeys and layouts are hardcoded and most definitely will not work for you.
 Modify `main.m` (see below) to make them yours. Use `xkb22cli installed` (see below-er) to list your keylayouts.
 
-# Details you should know
+## Details you should know
 
 You kinda have to build it yourself. The good news: it is just `make`.
 
@@ -52,14 +52,14 @@ killall Xkb22
 
 Good news: you will not be doing this often once you settle on specific layouts and hotkeys that work for you.
 
-# How to change layouts or hotkeys
+## How to change layouts or hotkeys
 
 Edit `main.m`.
 
 Changing a keylayout is straightforward.
 To change a hotkey, ask your go-to agent. It should be able to figure out the correct syntax.
 
-# xkb22cli
+## xkb22cli
 
 It includes a simple tool to retrieve info about keylayouts. It is here so you do not depend on any external tools, and it is not required for the main app to work.
 
