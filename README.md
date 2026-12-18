@@ -6,6 +6,8 @@ Think of it as {`Karabiner`/`Hammerspoon` for key mapping} and {`im-select`/`iss
 
 It is simple. It is small. It is easy to audit. You build it yourself.
 
+It just listens for hotkeys and changes layouts, that's it.
+
 ## Rationale
 
 Because it makes switching keylayouts with hotkeys *blazingly fast*.
