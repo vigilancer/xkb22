@@ -1,4 +1,4 @@
-# Switch to any keylayout with any hotkey.
+# Switch to any keylayout with any hotkey in macos. Today!
 
 ## What is it
 
