@@ -61,7 +61,8 @@ To change a hotkey, ask your go-to agent. It should be able to figure out the co
 
 ## xkb22cli
 
-It includes a simple tool to retrieve info about keylayouts. It is here so you do not depend on any external tools, and it is not required for the main app to work.
+`Xkb22.app` includes a simple tool to retrieve info about keylayouts. It is here so you do not depend on any external tools, and it is not required for the main app to work.
+`make install` will create symlink `/usr/local/bin/xkb22cli` which hopefully adds it into your PATH.
 
 ```sh
 ↪ xkb22cli -h
