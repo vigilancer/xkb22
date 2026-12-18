@@ -5,10 +5,11 @@ $(CLI): xkb22cli.c
 	mkdir -p $(APP)/Contents/MacOS
 	xcrun clang -Wall -Wextra -framework Carbon -o $@ xkb22cli.c
 
-$(APP)/Contents/MacOS/Xkb22: main.m Info.plist $(CLI)
-	mkdir -p $(APP)/Contents/MacOS
+$(APP)/Contents/MacOS/Xkb22: main.m Info.plist Xkb22.icns $(CLI)
+	mkdir -p $(APP)/Contents/MacOS $(APP)/Contents/Resources
 	xcrun clang -Wall -Wextra -framework Foundation -framework Carbon -framework CoreGraphics -o $@ main.m
 	cp Info.plist $(APP)/Contents/Info.plist
+	cp Xkb22.icns $(APP)/Contents/Resources/Xkb22.icns
 	# shortcut: ad-hoc signature changes every rebuild, use a stable signing identity when the Input Monitoring grant must survive rebuilds
 	codesign --force --sign - $(CLI)
 	codesign --force --sign - $(APP)

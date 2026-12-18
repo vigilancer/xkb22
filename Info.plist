@@ -8,6 +8,8 @@
 	<string>ae.clavier.xkb22</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>CFBundleIconFile</key>
+	<string>Xkb22</string>
 	<key>CFBundleName</key>
 	<string>Xkb22</string>
 	<key>CFBundlePackageType</key>
